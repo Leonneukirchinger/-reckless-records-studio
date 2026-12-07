@@ -4,13 +4,15 @@ on:
   push:
     branches:
       - main
+    tags:
+      - "v*"
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  release:
+  windows:
     runs-on: windows-latest
     steps:
       - name: Checkout source
@@ -22,15 +24,19 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
-      - name: Build and publish Windows installer to GitHub Releases
+      - name: Build Windows installer
+        if: github.ref_type != 'tag'
+        run: npm run dist
+      - name: Publish versioned GitHub Release for auto-updates
+        if: github.ref_type == 'tag'
         run: npm run release:win
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Keep build downloadable as workflow artifact
+      - name: Upload installer for every build
         uses: actions/upload-artifact@v4
         with:
-          name: Reckless-Records-Studio-Windows-${{ github.sha }}
+          name: Reckless-Records-Studio-Windows-${{ github.ref_name }}-${{ github.run_number }}
           path: release/*.exe
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 90
