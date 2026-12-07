@@ -2,8 +2,8 @@ name: Build and publish Reckless Records Studio
 
 on:
   push:
-    tags:
-      - "v*"
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -19,10 +19,18 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
       - name: Install dependencies
-        run: npm install
-      - name: Build and publish GitHub Release
+        run: npm ci
+      - name: Build and publish Windows installer to GitHub Releases
         run: npm run release:win
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Keep build downloadable as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Reckless-Records-Studio-Windows-${{ github.sha }}
+          path: release/*.exe
+          if-no-files-found: error
+          retention-days: 30
