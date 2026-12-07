@@ -1,38 +1,50 @@
 RECKLESS RECORDS STUDIO – GITHUB AUTO-UPDATER
-Version 0.9.0 – Windows / NSIS
+Version 0.9.1
 
-WAS JETZT VORBEREITET IST
-- electron-builder GitHub Publisher (öffentliche GitHub Releases)
-- electron-updater prüft beim Start nach Updates
-- Downloads laufen automatisch im Hintergrund
-- Fortschritt und Status werden in der Programmoberfläche angezeigt
-- Nach Download fragt die App, ob sie jetzt neu starten und installieren soll
-- GitHub Actions baut und veröffentlicht Windows-NSIS-Releases bei v*-Tags
-- GitHub Actions verwendet das kurzlebige GITHUB_TOKEN Secret; kein PAT wird in die App eingebaut
+VORGESEHENES REPOSITORY
+https://github.com/Leonneukirchinger/-reckless-records-studio
+Git-Remote:
+https://github.com/Leonneukirchinger/-reckless-records-studio.git
+Repository-Name inklusive fuehrendem Bindestrich:
+-reckless-records-studio
 
-NOCH ERFORDERLICH: EINMALIGES GITHUB-SETUP
-1. GitHub-Konto verbinden.
-2. Ein neues PUBLIC repository mit dem Namen reckless-records-studio anlegen.
-3. Das Repository muss mit diesem Projektordner als Git-Remote verbunden werden:
-   git init
-   git add .
-   git commit -m "Initial Reckless Records Studio release"
-   git branch -M main
-   git remote add origin https://github.com/LeonNeukirchinger/reckless-records-studio.git
-   git push -u origin main
-4. Die package.json ist bereits auf https://github.com/LeonNeukirchinger/reckless-records-studio.git eingestellt.\n5. GitHub > Settings > Actions > General:
-   Workflow permissions: Read and write permissions aktivieren (falls nötig).
-6. Für eine Veröffentlichung:
-   git tag v0.9.0
-   git push origin v0.9.0
-7. GitHub Actions baut den Windows-Installer und erstellt eine Release samt latest.yml.
+WICHTIG ZUR SICHTBARKEIT
+Das bestehende Repository ist aktuell PRIVAT.
+Der mitgelieferte Client-Updater ist fuer oeffentlich lesbare GitHub Releases eingerichtet.
+Damit installierte Apps ohne persoenlichen GitHub-Token Updates laden koennen, muss dieses Repository auf PUBLIC gestellt werden.
+Das macht den gesamten dort gespeicherten Quellcode fuer alle sichtbar.
+Alternative bei vertraulichem Quellcode: privates Quellcode-Repository behalten und ein separates oeffentliches Releases-Repository verwenden. Die Build-Pipeline muss dann in dieses zweite Repository veroeffentlichen.
 
-WICHTIG
-- Das Repository muss PUBLIC sein, damit installierte Apps ohne eingebettetes GitHub-Token die Release-Metadaten und Installer laden können.
-- Niemals GH_TOKEN, GITHUB_TOKEN oder einen Personal Access Token in den Quellcode, package.json oder die installierte App schreiben.
-- GitHub Actions erhält GITHUB_TOKEN nur zur Build-/Release-Zeit.
-- Auto-Updates funktionieren nur für installierte, paketierte NSIS-Builds; npm start im Entwicklungsmodus prüft keine Updates.
-- GitHub Releases müssen echte, veröffentlichte Releases sein, keine Drafts.
-- Für bestehende Installationen, die noch mit einer Generic-Update-URL gebaut wurden, kann die Feed-Adresse nicht nachträglich geändert werden. Diese müssen einmalig mit dem neuen GitHub-Feed neu installiert werden.
-- Repository-Name und Owner müssen in package.json sowie in der Git-Remote-URL zusammenpassen.
-- Die Versionsnummer jeder neuen Veröffentlichung muss in package.json erhöht werden und der Git-Tag muss mit v beginnen.
+LOKALES PROJEKT AKTUALISIEREN
+- Dieses ZIP in den bereits vorhandenen Projektordner entpacken und Dateien ueberschreiben.
+- Den bestehenden versteckten .git-Ordner NICHT loeschen.
+- PowerShell im Projektordner oeffnen.
+
+REMOTE KORRIGIEREN
+git remote set-url origin https://github.com/Leonneukirchinger/-reckless-records-studio.git
+git remote -v
+
+REMOTE-HISTORIE UEBERNEHMEN
+Das GitHub-Repository enthaelt bereits README.md und LICENSE. Der lokale erste Commit kann eine unabhaengige Historie haben:
+git pull origin main --allow-unrelated-histories --no-rebase
+
+Wenn Git einen Editor oeffnet, die vorgeschlagene Merge-Commit-Nachricht speichern und den Editor schliessen. Falls Konflikte gemeldet werden, nicht blind ueberschreiben; zuerst Konfliktdateien pruefen.
+
+QUELLCODE HOCHLADEN
+git add .
+git commit -m "Reckless Records Studio 0.9.1"
+git push -u origin main
+
+ERSTER RELEASE (ERST NACH SICHTBARKEITS-ENTSCHEIDUNG)
+git tag v0.9.1
+git push origin v0.9.1
+
+GITHUB ACTIONS
+Workflow: .github/workflows/release-windows.yml
+Er wird bei Tags v* gestartet, erstellt den Windows-NSIS-Installer und publiziert Release-Dateien samt latest.yml.
+Unter Settings > Actions > General muessen Workflow permissions Schreibrechte fuer Contents erlauben (falls GitHub danach fragt).
+Der Workflow verwendet das kurzlebige GitHub Actions GITHUB_TOKEN und speichert keinen persoenlichen Token im Client.
+
+UPDATER-HINWEIS
+Der Updater funktioniert nur in einer installierten, paketierten NSIS-App, nicht mit npm start.
+Bei privaten GitHub-Repositories benoetigt electron-updater laut Dokumentation ein zur Laufzeit bereitgestelltes GH_TOKEN. Ein solches Token wird nicht in die App eingebaut.

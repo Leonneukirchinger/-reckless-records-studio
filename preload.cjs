@@ -21,7 +21,7 @@ contextBridge.exposeInMainWorld("studioInfo", {
     schedule: stationId => ipcRenderer.invoke("laut:schedule", stationId),
     updateSchedule: data => ipcRenderer.invoke("laut:update-schedule", data)
   },
-  version: "0.9.0",
+  version: "0.9.1",
   checkForUpdates: () => ipcRenderer.invoke("updater:check"),
   installUpdate: () => ipcRenderer.invoke("updater:install"),
   onUpdaterEvent: callback => ipcRenderer.on("updater:event", (_event, data) => callback(data))
