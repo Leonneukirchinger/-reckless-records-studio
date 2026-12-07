@@ -26,6 +26,13 @@ $("loginForm").onsubmit=async e=>{
  catch(err){setLoginStatus(err.status===401?"E-Mail oder Passwort ist nicht korrekt.":err.status===403?"Dein Konto muss eventuell erst per E-Mail bestätigt werden.":(err.message||"Anmeldung fehlgeschlagen."),true);}
  finally{btn.disabled=false;btn.textContent="SICHER ANMELDEN ↗";}
 };
+$("googleLoginButton")?.addEventListener("click", async()=>{
+ const appId=$("loginAppId").value.trim();
+ if(!appId){setLoginStatus("Bitte zuerst die Base44 App-ID eintragen.",true);return;}
+ const btn=$("googleLoginButton");btn.disabled=true;btn.textContent="GOOGLE VERBINDUNG WIRD GEÖFFNET …";setLoginStatus("LEITE ZU GOOGLE / BASE44 WEITER …");
+ try{await createBase44Client(appId);localStorage.setItem("rr_app_id",appId);$("settingsAppId").value=appId;base44.auth.loginWithProvider("google",window.location.href);}
+ catch(err){setLoginStatus("GOOGLE LOGIN FEHLER: "+(err.message||"Anmeldung konnte nicht gestartet werden."),true);btn.disabled=false;btn.textContent="GOOGLE LOGIN ↗";}
+});
 $("logoutButton").onclick=()=>{if(base44){base44.auth.logout("https://recklessrecords.base44.app");}else{localStorage.removeItem("rr_app_id");location.reload();}};
 async function restoreBase44Session(){
  const appId=localStorage.getItem("rr_app_id");if(!appId)return;
@@ -306,12 +313,18 @@ renderPromos();
 
 $("exportPlan")?.addEventListener("click",()=>{const blob=new Blob([JSON.stringify({name:"Reckless Records Mix-Kat",exported:new Date().toISOString(),date:selectedDate,blocks:blocksForDay()},null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="reckless-sendeplan.json";a.click();URL.revokeObjectURL(a.href);});
 const splash=$("splash");window.addEventListener("load",()=>setTimeout(()=>splash?.classList.add("splash-hidden"),2300));
-function updateMessage(msg){const el=$("updateStatus");if(el)el.textContent=msg;}
+function updateMessage(msg){const el=$("updateStatus");if(el)el.textContent=msg;const login=$("loginUpdateStatus");if(login)login.textContent=msg;}
+function updateProgress(percent){const bar=$("loginUpdateProgress");if(bar)bar.style.width=Math.max(0,Math.min(100,Number(percent)||0))+"%";}
 if(window.studioInfo?.onUpdaterEvent){
  window.studioInfo.onUpdaterEvent(data=>{
-  const labels={checking:"GITHUB RELEASES: SUCHE NACH UPDATES …",available:"VERSION "+(data.version||"")+" GEFUNDEN · DOWNLOAD LÄUFT", "not-available":"DU VERWENDEST DIE AKTUELLE VERSION",downloaded:"VERSION "+(data.version||"")+" HERUNTERGELADEN · BEREIT ZUR INSTALLATION",cancelled:"UPDATE ABGEBROCHEN",error:"UPDATE-FEHLER: "+(data.message||"Unbekannt"),progress:"UPDATE-DOWNLOAD "+(data.percent||0)+"%"};
+  const labels={checking:"GITHUB RELEASES: SUCHE NACH UPDATES …",available:"VERSION "+(data.version||"")+" GEFUNDEN · DOWNLOAD LÄUFT", "not-available":"DU VERWENDEST DIE AKTUELLE VERSION",downloaded:"VERSION "+(data.version||"")+" GELADEN · INSTALLATION STARTET …",cancelled:"UPDATE ABGEBROCHEN",error:"UPDATE-FEHLER: "+(data.message||"Unbekannt"),progress:"UPDATE-DOWNLOAD "+(data.percent||0)+"%"};
   updateMessage(labels[data.event]||"UPDATER BEREIT");
-  if(data.event==="downloaded"&&confirm("Ein Update wurde heruntergeladen. Jetzt neu starten und installieren?"))window.studioInfo.installUpdate();
+  if(data.event==="progress")updateProgress(data.percent);
+  if(data.event==="downloaded"){updateProgress(100);setTimeout(()=>window.studioInfo.installUpdate(),900);}
  });
 }
-$("updateCheck")?.addEventListener("click",async()=>{updateMessage("SUCHE NACH UPDATES …");const result=await window.studioInfo?.checkForUpdates?.();if(result&&!result.ok)updateMessage(result.message);}).catch(error=>updateMessage("UPDATE-FEHLER: "+(error.message||"Unbekannt")));
+async function checkStudioUpdates(){updateMessage("SUCHE NACH UPDATES …");updateProgress(0);try{const result=await window.studioInfo?.checkForUpdates?.();if(result&&!result.ok)updateMessage(result.message); }catch(error){updateMessage("UPDATE-FEHLER: "+(error.message||"Unbekannt"));}}
+$("updateCheck")?.addEventListener("click",checkStudioUpdates);
+$("loginUpdateCheck")?.addEventListener("click",checkStudioUpdates);
+window.studioInfo?.getVersion?.().then(version=>{const el=$("appVersion");if(el)el.textContent="v"+version;}).catch(()=>{});
+
