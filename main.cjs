@@ -159,7 +159,7 @@ function configureUpdater() {
   // GitHub Releases is embedded by electron-builder in app-update.yml.
   // Never store a GitHub token in the installed application.
   autoUpdater.autoDownload = true;
-  autoUpdater.autoInstallOnAppQuit = false;
+  autoUpdater.autoInstallOnAppQuit = true;
   autoUpdater.allowPrerelease = false;
   autoUpdater.allowDowngrade = false;
   autoUpdater.on("checking-for-update", () => sendUpdate("checking"));
