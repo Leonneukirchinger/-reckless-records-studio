@@ -183,6 +183,7 @@ function configureUpdater() {
   });
 }
 app.whenReady().then(async () => {
+  ipcMain.handle("app:get-version", () => app.getVersion());
   try {
     configureUpdater();
     registerLautHandlers();
