@@ -134,7 +134,7 @@ async function openWebsiteAdmin(){
 }
 $("openWebsiteButton")?.addEventListener("click",openWebsiteAdmin);
 document.querySelectorAll("[data-open-website]").forEach(b=>b.addEventListener("click",openWebsiteAdmin));
-\n
+
 // ---- Authenticated laut.fm Radioadmin control center ----
 const laut=window.studioInfo?.laut;
 let lautStations=[],lautUsers=[],lautPlaylists=[],selectedLautPlaylist=null,selectedLautDetail=null;
